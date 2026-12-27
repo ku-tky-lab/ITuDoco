@@ -8,7 +8,9 @@ import {
   renderMonthCalendar,
   copyToClipboard,
   showLineShareModal,
+  showQrModal,
 } from '../ui.js';
+import { createQrSvgElement } from '../qr.js';
 import { formatDateJa } from '../date.js';
 import { STATUS, lineShareUrl, lineShareText } from '../logic.js';
 import { renderWishTab } from './wish.js';
@@ -501,12 +503,36 @@ export async function renderEventView(root, route = {}, ctx = {}) {
       },
     });
 
+    let qrThumbNode = null;
+    try {
+      qrThumbNode = createQrSvgElement(shareUrl, { quietZone: 2, sizePx: 34 });
+    } catch {
+      qrThumbNode = el('span', { text: 'QR' });
+    }
+
+    const qrBtn = el(
+      'button',
+      {
+        type: 'button',
+        className: 'btn-mini-qr',
+        title: 'QRコードを拡大表示',
+        'aria-label': 'このページのQRコードを表示',
+        onClick: () => {
+          showQrModal({
+            url: shareUrl,
+            title: 'このページのQRコード',
+          });
+        },
+      },
+      qrThumbNode,
+    );
+
     const bandChildren = [
       el(
         'div',
         { className: 'event-head-row' },
         el('h1', { className: 'event-head-title', text: eventData.title }),
-        el('div', { className: 'share-inline' }, lineBtn, copyBtn),
+        el('div', { className: 'share-inline' }, lineBtn, copyBtn, qrBtn),
       ),
       copyStatus,
       copyFallback,

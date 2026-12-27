@@ -1,6 +1,8 @@
 // ITuDoco 共通UI部品（安全DOM生成・画面内モーダル・月カレンダー・URLコピー）
 // すべてのユーザー入力は textContent で描画し、innerHTML / confirm() / alert() は一切使用しない。
 
+import { createQrSvgElement } from './qr.js';
+
 const BOOLEAN_PROPS = new Set([
   'disabled',
   'checked',
@@ -234,6 +236,94 @@ export function showMessageModal({
         'aria-modal': 'true',
       },
       dialogChildren,
+    );
+
+    const backdrop = el(
+      'div',
+      {
+        className: 'modal-backdrop',
+        onClick: (evt) => {
+          if (evt.target === backdrop) {
+            cleanupAndResolve();
+          }
+        },
+      },
+      dialog,
+    );
+
+    document.addEventListener('keydown', onKeyDown);
+    root.append(backdrop);
+    closeBtn.focus();
+  });
+}
+
+/**
+ * ページURLのQRコードを大きく表示する画面内モーダルを表示する
+ * @param {{
+ *   url: string,
+ *   title?: string,
+ *   closeText?: string,
+ *   modalRoot?: HTMLElement,
+ * }} options
+ * @returns {Promise<void>}
+ */
+export function showQrModal({
+  url = '',
+  title = 'このページのQRコード',
+  closeText = '閉じる',
+  modalRoot,
+} = {}) {
+  const root = resolveModalRoot(modalRoot);
+
+  return new Promise((resolve) => {
+    let settled = false;
+
+    const cleanupAndResolve = () => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener('keydown', onKeyDown);
+      backdrop.remove();
+      resolve();
+    };
+
+    const onKeyDown = (evt) => {
+      if (evt.key === 'Escape') {
+        cleanupAndResolve();
+      }
+    };
+
+    const closeBtn = el('button', {
+      type: 'button',
+      className: 'btn-primary',
+      text: closeText,
+      onClick: () => cleanupAndResolve(),
+    });
+
+    let qrNode;
+    try {
+      qrNode = createQrSvgElement(url, { quietZone: 4, sizePx: 240 });
+    } catch (err) {
+      qrNode = el('p', {
+        style: { margin: '0', color: 'var(--danger-fg)', fontSize: '14px' },
+        text: err?.message || 'QRコードの生成に失敗しました。',
+      });
+    }
+
+    const dialog = el(
+      'div',
+      {
+        className: 'modal-dialog qr-modal-dialog',
+        role: 'dialog',
+        'aria-modal': 'true',
+      },
+      el('h2', { className: 'section-title', style: { textAlign: 'center' }, text: title }),
+      el('p', {
+        style: { margin: '0 0 10px', fontSize: '13px', color: 'var(--text-secondary)', textAlign: 'center' },
+        text: 'スマホのカメラで読み取ると、このページをすぐに開けます。',
+      }),
+      el('div', { className: 'qr-modal-wrap' }, qrNode),
+      el('p', { className: 'qr-modal-url', text: url }),
+      el('div', { className: 'modal-actions', style: { gridTemplateColumns: '1fr', marginTop: '12px' } }, closeBtn),
     );
 
     const backdrop = el(
