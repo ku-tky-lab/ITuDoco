@@ -1,0 +1,13 @@
+name = "itudoco-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# GitHub Pages のオリジン（本番公開用）
+ALLOWED_ORIGIN = "https://ku-tky-lab.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "schedule-board"
+# `npx wrangler d1 create schedule-board` で発行されたIDを記入する
+database_id = "f077bc65-86d7-448e-b1e6-509d0667f574"

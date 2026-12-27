@@ -1,0 +1,21 @@
+# Environment & Secrets
+.env
+.env.*
+.dev.vars
+
+# Local Runtime Data
+*.sqlite
+*.sqlite-*
+.wrangler/
+
+# Node / Build
+node_modules/
+dist/
+build/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
